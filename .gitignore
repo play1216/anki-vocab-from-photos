@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 运行时产物
+crops/
+_crops*/
+*.zip
+_test*.tsv
+
+.DS_Store
+Thumbs.db
