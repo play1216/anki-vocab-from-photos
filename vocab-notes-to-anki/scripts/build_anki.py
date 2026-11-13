@@ -9,6 +9,9 @@
     --cols 2  单词 / 背面（释义<br><br>例句<br>翻译）  ← 默认，配合「问答题」模板零配置导入
     --cols 4  单词 / 释义 / 例句 / 例句翻译            ← 需自建 4 字段笔记类型
 
+顺序：默认保持源表顺序（= 原照片的页序 / 行序 / 行内从左到右），不按字母序重排；
+      仅显式 --sort 才按字母序输出，且需用户明确要求。
+
 用法：
     python build_anki.py source.tsv --out anki_vocab.tsv
     python build_anki.py source.tsv --out out.tsv --cols 4 --sort
@@ -44,7 +47,7 @@ def main():
     ap.add_argument("source")
     ap.add_argument("--out", help="输出文件；--check-only 时可省")
     ap.add_argument("--cols", type=int, default=2, choices=[2, 4])
-    ap.add_argument("--sort", action="store_true", help="按单词字母序排序（默认保持源顺序）")
+    ap.add_argument("--sort", action="store_true", help="按字母序重排（默认保持源表顺序 = 原照片顺序；仅用户明确要求时使用）")
     ap.add_argument("--max-words", type=int, default=15, help="例句词数上限告警阈值")
     ap.add_argument("--check-only", action="store_true", help="只校验，不写文件")
     args = ap.parse_args()
