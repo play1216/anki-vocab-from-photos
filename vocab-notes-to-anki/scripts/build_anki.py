@@ -49,6 +49,8 @@ def main():
     ap.add_argument("--cols", type=int, default=2, choices=[2, 4])
     ap.add_argument("--sort", action="store_true", help="按字母序重排（默认保持源表顺序 = 原照片顺序；仅用户明确要求时使用）")
     ap.add_argument("--max-words", type=int, default=15, help="例句词数上限告警阈值")
+    ap.add_argument("--allow-dup", action="store_true", help="原稿确有重复词条时（如同一词出现在不同页），把重复从错误降为提示，保留全部条目与顺序")
+    ap.add_argument("--warn-single-sense", action="store_true", help="对释义只有 1 个义项（不含「；」）的词条给出提示，提醒确认是否漏补常用义项")
     ap.add_argument("--check-only", action="store_true", help="只校验，不写文件")
     args = ap.parse_args()
 
@@ -70,8 +72,11 @@ def main():
                 warns.append("第 %d 行「%s」的%s为空" % (n, w, label))
         key = w.lower()
         if key in seen:
-            errors.append("重复词条：%s（第 %d 行与第 %d 行）" % (w, seen[key], n))
+            msg = "重复词条：%s（第 %d 行与第 %d 行）" % (w, seen[key], n)
+            (warns if args.allow_dup else errors).append(msg + ("；原稿重复，已保留" if args.allow_dup else ""))
         seen[key] = n
+        if args.warn_single_sense and "；" not in d and ";" not in d:
+            warns.append("第 %d 行「%s」释义只有 1 个义项，确认是否漏补常用义：%s" % (n, w, d))
         if len(ex.split()) > args.max_words:
             warns.append("第 %d 行「%s」例句 %d 词，超过 %d 词上限" % (n, w, len(ex.split()), args.max_words))
         clean.append((w, d, ex, tr))
